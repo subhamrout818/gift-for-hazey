@@ -20,6 +20,8 @@ function updateCursor() {
   spot.style.width = `${previewSize}px`;
   spot.style.height = `${previewSize}px`;
   const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "anya" ? `assets/anya-${state.hovered ? "hover" : "normal"}.png` : state.mood === "custom" ? state.image : null;
+  document.body.classList.toggle("anya-active", state.mood === "anya");
+  document.querySelector("#global-anya-image").src = state.mood === "anya" && state.hovered ? "assets/anya-hover.png" : "assets/anya-normal.png";
   if (imageSource) {
     const alt = state.mood === "flower" ? "Hazey flower cursor" : state.mood === "hazey" ? "Hazey photo cursor" : state.mood === "anya" ? "Anya cursor" : "Your custom cursor";
     glyph.innerHTML = `<img src="${imageSource}" alt="${alt}" />`;
@@ -100,19 +102,23 @@ canvas.addEventListener("pointermove", event => {
   trail.style.left = `${event.clientX - bounds.left}px`;
   trail.style.top = `${event.clientY - bounds.top}px`;
   trail.classList.add("visible");
-  const hovered = Boolean(event.target.closest("[data-hover-target]"));
+});
+canvas.addEventListener("pointerleave", () => trail.classList.remove("visible"));
+
+document.addEventListener("pointermove", event => {
+  const cursor = document.querySelector("#global-anya-cursor");
+  cursor.style.left = `${event.clientX}px`;
+  cursor.style.top = `${event.clientY}px`;
+  cursor.classList.add("visible");
+  const hoverable = event.target.closest("a,button,input,select,textarea,label,[role='button'],[data-hover-target]");
+  const hovered = state.mood === "anya" && Boolean(hoverable);
   if (hovered !== state.hovered) {
     state.hovered = hovered;
     updateCursor();
   }
 });
-canvas.addEventListener("pointerleave", () => {
-  trail.classList.remove("visible");
-  if (state.hovered) {
-    state.hovered = false;
-    updateCursor();
-  }
-});
+window.addEventListener("blur", () => document.querySelector("#global-anya-cursor").classList.remove("visible"));
+document.addEventListener("mouseleave", () => document.querySelector("#global-anya-cursor").classList.remove("visible"));
 
 function makeCursorFile(variant = "normal") {
   const size = 128;

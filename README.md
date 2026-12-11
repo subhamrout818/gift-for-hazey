@@ -9,6 +9,7 @@ Open `index.html` in a browser, or serve this folder with any static file server
 ## What it does
 
 - Preview the flower, heart, star, Me cutout, Anya, or a picture you upload
+- Switch between light and dark themes; the choice is remembered in the browser
 - Change the cursor color and size
 - Download the selected cursor as a Windows `.cur` file
 - Download the paired Anya normal and hover cursors

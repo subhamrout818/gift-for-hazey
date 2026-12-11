@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#fbf7f4" />
   <title>Hazey's Cursor Studio</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("giftForHazey.theme")||"light"}catch{}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
@@ -16,6 +17,7 @@
   <header class="topbar">
     <a class="brand" href="#top" aria-label="Hazey's Cursor Studio home"><span class="brand-mark">h<span>✳</span></span><span>little cursor club</span></a>
     <span class="top-note"><i></i> made with a whole lotta love</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
   </header>
 
   <main id="top">
@@ -72,6 +74,6 @@
     </section>
     <footer><span>made with love, for hazey <span class="footer-heart">♥</span></span><span>you make ordinary days feel like glitter</span></footer>
   </main>
-  <script src="app.js?v=file-downloads"></script>
+  <script src="app.js?v=themes"></script>
 </body>
 </html>

@@ -246,4 +246,19 @@ document.querySelector("#reset").addEventListener("click", () => {
   slider.value = 36; slider.style.background = "linear-gradient(to right,#d99da7 30%,#eee7e3 30%)";
   updateCursor();
 });
+
+const themeToggle = document.querySelector("#theme-toggle");
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.querySelector(".theme-icon").textContent = dark ? "☀" : "☾";
+  themeToggle.querySelector(".theme-label").textContent = dark ? "Light mode" : "Dark mode";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#19171d" : "#fbf7f4";
+  try { localStorage.setItem("giftForHazey.theme", dark ? "dark" : "light"); } catch {}
+}
+themeToggle.addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+applyTheme(document.documentElement.dataset.theme || "light");
 updateCursor();

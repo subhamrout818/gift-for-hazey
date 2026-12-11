@@ -14,3 +14,5 @@ Open `index.html` in a browser, or serve this folder with any static file server
 - Uploads stay in your browser and are never sent anywhere
 
 The Flower preset uses an original illustrated cursor. The Hazey preset uses the provided photo as a circular cursor image.
+
+The Anya preset has nearly matching normal and hover illustrations. On Windows, download both files and assign `anya-cursor-normal.cur` to **Normal Select** and `anya-cursor-hover.cur` to **Link Select** in Mouse Properties > Pointers.

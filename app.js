@@ -1,5 +1,5 @@
 ﻿const moods = { flower: "✿", heart: "♡", star: "✦" };
-const state = { mood: "flower", color: "#eca6b6", size: 36, image: null };
+const state = { mood: "flower", color: "#eca6b6", size: 36, image: null, hovered: false };
 const glyph = document.querySelector("#cursor-glyph");
 const spot = document.querySelector("#cursor-spot");
 const trail = document.querySelector("#cursor-trail");
@@ -14,18 +14,25 @@ function updateCursor() {
   const previewSize = Math.min(95, Math.max(58, 58 + (state.size - 24) * .92));
   spot.style.width = `${previewSize}px`;
   spot.style.height = `${previewSize}px`;
-  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "custom" ? state.image : null;
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "anya" ? `assets/anya-${state.hovered ? "hover" : "normal"}.png` : state.mood === "custom" ? state.image : null;
   if (imageSource) {
-    glyph.innerHTML = `<img src="${imageSource}" alt="${state.mood === "flower" ? "Hazey flower cursor" : state.mood === "hazey" ? "Hazey photo cursor" : "Your custom cursor"}" />`;
+    const alt = state.mood === "flower" ? "Hazey flower cursor" : state.mood === "hazey" ? "Hazey photo cursor" : state.mood === "anya" ? "Anya cursor" : "Your custom cursor";
+    glyph.innerHTML = `<img src="${imageSource}" alt="${alt}" />`;
     spot.classList.add("custom");
   } else {
     glyph.textContent = moods[state.mood] || moods.flower;
     spot.classList.remove("custom");
   }
   spot.classList.toggle("photo", state.mood === "hazey");
+  spot.classList.toggle("anya", state.mood === "anya");
   trail.style.width = `${state.size}px`;
   trail.style.height = `${state.size}px`;
   trail.classList.toggle("photo", state.mood === "hazey");
+  trail.classList.toggle("anya", state.mood === "anya");
+  document.querySelector("#hover-target").hidden = state.mood !== "anya";
+  document.querySelector("#anya-downloads").hidden = state.mood !== "anya";
+  document.querySelector("#download").querySelector("span").textContent = state.mood === "anya" ? "Download Anya normal cursor" : "Download cursor for Windows";
+  document.querySelector("#download-hint").innerHTML = state.mood === "anya" ? 'Set this one as <b>Normal Select</b>; the little hover version is below <span>♡</span>' : 'A ready-to-use <b>.cur</b> file, made just for you <span>♡</span>';
   if (imageSource) {
     trail.innerHTML = `<img src="${imageSource}" alt="" style="width:${state.size}px;height:${state.size}px;object-fit:contain" />`;
   } else {
@@ -40,6 +47,7 @@ document.querySelectorAll(".mood").forEach(button => button.addEventListener("cl
   document.querySelectorAll(".mood").forEach(item => item.classList.remove("active"));
   button.classList.add("active");
   state.mood = button.dataset.mood;
+  state.hovered = false;
   if (state.mood === "custom" && !state.image) document.querySelector("#image-upload").click();
   updateCursor();
 }));
@@ -87,15 +95,26 @@ canvas.addEventListener("pointermove", event => {
   trail.style.left = `${event.clientX - bounds.left}px`;
   trail.style.top = `${event.clientY - bounds.top}px`;
   trail.classList.add("visible");
+  const hovered = Boolean(event.target.closest("[data-hover-target]"));
+  if (hovered !== state.hovered) {
+    state.hovered = hovered;
+    updateCursor();
+  }
 });
-canvas.addEventListener("pointerleave", () => trail.classList.remove("visible"));
+canvas.addEventListener("pointerleave", () => {
+  trail.classList.remove("visible");
+  if (state.hovered) {
+    state.hovered = false;
+    updateCursor();
+  }
+});
 
-function makeCursorFile() {
+function makeCursorFile(variant = "normal") {
   const size = 128;
   const output = document.createElement("canvas");
   output.width = size; output.height = size;
   const context = output.getContext("2d");
-  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "custom" ? state.image : null;
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "anya" ? `assets/anya-${variant}.png` : state.mood === "custom" ? state.image : null;
   if (imageSource) {
     const img = new Image();
     img.onload = () => {
@@ -163,15 +182,17 @@ function save(canvas) {
     }
   }
   const link = document.createElement("a");
-  link.download = `hazey-cursor-${state.mood}.cur`;
+  link.download = state.mood === "anya" ? `anya-cursor-${variant}.cur` : `hazey-cursor-${state.mood}.cur`;
   link.href = URL.createObjectURL(new Blob([file], { type: "image/x-icon" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 document.querySelector("#download").addEventListener("click", makeCursorFile);
+document.querySelector("#download-hover").addEventListener("click", () => makeCursorFile("hover"));
 
 document.querySelector("#reset").addEventListener("click", () => {
   state.mood = "flower"; state.color = "#eca6b6"; state.size = 36;
+  state.hovered = false;
   if (state.image) URL.revokeObjectURL(state.image);
   state.image = null;
   document.querySelectorAll(".mood").forEach(item => item.classList.toggle("active", item.dataset.mood === "flower"));

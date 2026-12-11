@@ -14,16 +14,18 @@ function updateCursor() {
   const previewSize = Math.min(95, Math.max(58, 58 + (state.size - 24) * .92));
   spot.style.width = `${previewSize}px`;
   spot.style.height = `${previewSize}px`;
-  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "custom" ? state.image : null;
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "custom" ? state.image : null;
   if (imageSource) {
-    glyph.innerHTML = `<img src="${imageSource}" alt="${state.mood === "flower" ? "Hazey flower cursor" : "Your custom cursor"}" />`;
+    glyph.innerHTML = `<img src="${imageSource}" alt="${state.mood === "flower" ? "Hazey flower cursor" : state.mood === "hazey" ? "Hazey photo cursor" : "Your custom cursor"}" />`;
     spot.classList.add("custom");
   } else {
     glyph.textContent = moods[state.mood] || moods.flower;
     spot.classList.remove("custom");
   }
+  spot.classList.toggle("photo", state.mood === "hazey");
   trail.style.width = `${state.size}px`;
   trail.style.height = `${state.size}px`;
+  trail.classList.toggle("photo", state.mood === "hazey");
   if (imageSource) {
     trail.innerHTML = `<img src="${imageSource}" alt="" style="width:${state.size}px;height:${state.size}px;object-fit:contain" />`;
   } else {
@@ -93,7 +95,7 @@ function makeCursorPng() {
   const output = document.createElement("canvas");
   output.width = size; output.height = size;
   const context = output.getContext("2d");
-  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "custom" ? state.image : null;
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "custom" ? state.image : null;
   if (imageSource) {
     const img = new Image();
     img.onload = () => {

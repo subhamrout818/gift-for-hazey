@@ -14,3 +14,5 @@ Open `index.html` in a browser, or serve this folder with any static file server
 - Uploads stay in your browser and are never sent anywhere
 
 The included symbols are placeholders. Replace them with Hazey's pictures when they're ready.
+
+The Flower preset uses an original illustrated cursor. The Hazey preset uses the provided photo as a circular cursor image.

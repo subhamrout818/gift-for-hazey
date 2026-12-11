@@ -7,6 +7,11 @@ const canvas = document.querySelector("#preview-canvas");
 const slider = document.querySelector("#size-slider");
 const starterCursor = new Image();
 starterCursor.src = "assets/hazey-flower-cursor.png";
+const hazeyCursor = new Image();
+hazeyCursor.src = "assets/hazey-photo.jpg";
+const anyaCursors = { normal: new Image(), hover: new Image() };
+anyaCursors.normal.src = "assets/anya-normal.png";
+anyaCursors.hover.src = "assets/anya-hover.png";
 
 function updateCursor() {
   spot.style.setProperty("--rose", state.color);
@@ -114,16 +119,20 @@ function makeCursorFile(variant = "normal") {
   const output = document.createElement("canvas");
   output.width = size; output.height = size;
   const context = output.getContext("2d");
-  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "anya" ? `assets/anya-${variant}.png` : state.mood === "custom" ? state.image : null;
-  if (imageSource) {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(108 / img.width, 108 / img.height);
-      const width = img.width * scale, height = img.height * scale;
-      context.drawImage(img, (size - width) / 2, (size - height) / 2, width, height);
-      save(output);
-    };
-    img.src = imageSource;
+  let image = null;
+  if (state.mood === "flower") image = starterCursor;
+  if (state.mood === "hazey") image = hazeyCursor;
+  if (state.mood === "anya") image = anyaCursors[variant];
+  if (state.mood === "custom") image = glyph.querySelector("img");
+  if (image) {
+    if (!image.complete || !image.naturalWidth) {
+      document.querySelector("#download-hint").textContent = "Cursor image is still loading — click download again in a moment.";
+      return;
+    }
+    const scale = Math.min(108 / image.naturalWidth, 108 / image.naturalHeight);
+    const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+    context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    save(output, variant);
     return;
   }
   context.fillStyle = state.color;
@@ -131,9 +140,9 @@ function makeCursorFile(variant = "normal") {
   context.textBaseline = "middle";
   context.font = `96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
   context.fillText(moods[state.mood] || moods.flower, 64, 64);
-  save(output);
+  save(output, variant);
 }
-function save(canvas) {
+function save(canvas, variant) {
   const width = canvas.width;
   const height = canvas.height;
   const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
@@ -183,11 +192,13 @@ function save(canvas) {
   }
   const link = document.createElement("a");
   link.download = state.mood === "anya" ? `anya-cursor-${variant}.cur` : `hazey-cursor-${state.mood}.cur`;
-  link.href = URL.createObjectURL(new Blob([file], { type: "image/x-icon" }));
+  link.href = URL.createObjectURL(new Blob([file], { type: "application/octet-stream" }));
+  document.body.appendChild(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
-document.querySelector("#download").addEventListener("click", makeCursorFile);
+document.querySelector("#download").addEventListener("click", () => makeCursorFile("normal"));
 document.querySelector("#download-hover").addEventListener("click", () => makeCursorFile("hover"));
 
 document.querySelector("#reset").addEventListener("click", () => {

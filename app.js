@@ -5,6 +5,8 @@ const spot = document.querySelector("#cursor-spot");
 const trail = document.querySelector("#cursor-trail");
 const canvas = document.querySelector("#preview-canvas");
 const slider = document.querySelector("#size-slider");
+const starterCursor = new Image();
+starterCursor.src = "assets/hazey-flower-cursor.png";
 
 function updateCursor() {
   spot.style.setProperty("--rose", state.color);
@@ -12,8 +14,9 @@ function updateCursor() {
   const previewSize = Math.min(95, Math.max(58, 58 + (state.size - 24) * .92));
   spot.style.width = `${previewSize}px`;
   spot.style.height = `${previewSize}px`;
-  if (state.mood === "custom" && state.image) {
-    glyph.innerHTML = `<img src="${state.image}" alt="Your custom cursor" />`;
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "custom" ? state.image : null;
+  if (imageSource) {
+    glyph.innerHTML = `<img src="${imageSource}" alt="${state.mood === "flower" ? "Hazey flower cursor" : "Your custom cursor"}" />`;
     spot.classList.add("custom");
   } else {
     glyph.textContent = moods[state.mood] || moods.flower;
@@ -21,8 +24,8 @@ function updateCursor() {
   }
   trail.style.width = `${state.size}px`;
   trail.style.height = `${state.size}px`;
-  if (state.mood === "custom" && state.image) {
-    trail.innerHTML = `<img src="${state.image}" alt="" style="width:${state.size}px;height:${state.size}px;object-fit:contain" />`;
+  if (imageSource) {
+    trail.innerHTML = `<img src="${imageSource}" alt="" style="width:${state.size}px;height:${state.size}px;object-fit:contain" />`;
   } else {
     trail.textContent = moods[state.mood] || moods.flower;
     trail.style.fontSize = `${state.size}px`;
@@ -90,15 +93,16 @@ function makeCursorPng() {
   const output = document.createElement("canvas");
   output.width = size; output.height = size;
   const context = output.getContext("2d");
-  if (state.mood === "custom" && state.image) {
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "custom" ? state.image : null;
+  if (imageSource) {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(88 / img.width, 88 / img.height);
+      const scale = Math.min(108 / img.width, 108 / img.height);
       const width = img.width * scale, height = img.height * scale;
-      context.drawImage(img, 18, 18, width, height);
+      context.drawImage(img, (size - width) / 2, (size - height) / 2, width, height);
       save(output);
     };
-    img.src = state.image;
+    img.src = imageSource;
     return;
   }
   context.fillStyle = state.color;

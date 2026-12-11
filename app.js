@@ -7,8 +7,8 @@ const canvas = document.querySelector("#preview-canvas");
 const slider = document.querySelector("#size-slider");
 const starterCursor = new Image();
 starterCursor.src = "assets/hazey-flower-cursor.png";
-const hazeyCursor = new Image();
-hazeyCursor.src = "assets/hazey-photo.jpg";
+const meCursor = new Image();
+meCursor.src = "assets/me-cutout.png";
 const anyaCursors = { normal: new Image(), hover: new Image() };
 anyaCursors.normal.src = "assets/anya-normal.png";
 anyaCursors.hover.src = "assets/anya-hover.png";
@@ -19,22 +19,22 @@ function updateCursor() {
   const previewSize = Math.min(95, Math.max(58, 58 + (state.size - 24) * .92));
   spot.style.width = `${previewSize}px`;
   spot.style.height = `${previewSize}px`;
-  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "hazey" ? "assets/hazey-photo.jpg" : state.mood === "anya" ? `assets/anya-${state.hovered ? "hover" : "normal"}.png` : state.mood === "custom" ? state.image : null;
+  const imageSource = state.mood === "flower" ? starterCursor.src : state.mood === "me" ? "assets/me-cutout.png" : state.mood === "anya" ? `assets/anya-${state.hovered ? "hover" : "normal"}.png` : state.mood === "custom" ? state.image : null;
   document.body.classList.toggle("anya-active", state.mood === "anya");
   document.querySelector("#global-anya-image").src = state.mood === "anya" && state.hovered ? "assets/anya-hover.png" : "assets/anya-normal.png";
   if (imageSource) {
-    const alt = state.mood === "flower" ? "Hazey flower cursor" : state.mood === "hazey" ? "Hazey photo cursor" : state.mood === "anya" ? "Anya cursor" : "Your custom cursor";
+    const alt = state.mood === "flower" ? "Hazey flower cursor" : state.mood === "me" ? "Your photo cutout cursor" : state.mood === "anya" ? "Anya cursor" : "Your custom cursor";
     glyph.innerHTML = `<img src="${imageSource}" alt="${alt}" />`;
     spot.classList.add("custom");
   } else {
     glyph.textContent = moods[state.mood] || moods.flower;
     spot.classList.remove("custom");
   }
-  spot.classList.toggle("photo", state.mood === "hazey");
+  spot.classList.toggle("photo", state.mood === "me");
   spot.classList.toggle("anya", state.mood === "anya");
   trail.style.width = `${state.size}px`;
   trail.style.height = `${state.size}px`;
-  trail.classList.toggle("photo", state.mood === "hazey");
+  trail.classList.toggle("photo", state.mood === "me");
   trail.classList.toggle("anya", state.mood === "anya");
   document.querySelector("#hover-target").hidden = state.mood !== "anya";
   document.querySelector("#anya-downloads").hidden = state.mood !== "anya";
@@ -127,7 +127,7 @@ function makeCursorFile(variant = "normal") {
   const context = output.getContext("2d");
   let image = null;
   if (state.mood === "flower") image = starterCursor;
-  if (state.mood === "hazey") image = hazeyCursor;
+  if (state.mood === "me") image = meCursor;
   if (state.mood === "anya") image = anyaCursors[variant];
   if (state.mood === "custom") image = glyph.querySelector("img");
   if (image) {
@@ -152,6 +152,13 @@ function save(canvas, variant) {
   const width = canvas.width;
   const height = canvas.height;
   const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    for (let channel = 0; channel < 3; channel++) {
+      pixels[i + channel] = Math.max(0, Math.min(255, Math.round((pixels[i + channel] - 128) * 1.12 + 115)));
+    }
+    pixels[i + 3] = Math.min(255, Math.round(pixels[i + 3] * 1.35));
+  }
   const xorStride = width * 4;
   const andStride = Math.ceil(width / 32) * 4;
   const xorBytes = xorStride * height;
@@ -197,7 +204,7 @@ function save(canvas, variant) {
     }
   }
   const link = document.createElement("a");
-  link.download = state.mood === "anya" ? `anya-cursor-${variant}.cur` : `hazey-cursor-${state.mood}.cur`;
+  link.download = state.mood === "anya" ? `anya-cursor-${variant}.cur` : state.mood === "me" ? "me-cursor.cur" : `hazey-cursor-${state.mood}.cur`;
   link.href = URL.createObjectURL(new Blob([file], { type: "application/octet-stream" }));
   document.body.appendChild(link);
   link.click();

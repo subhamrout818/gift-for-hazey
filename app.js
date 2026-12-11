@@ -1,5 +1,5 @@
 ﻿const moods = { flower: "✿", heart: "♡", star: "✦" };
-const state = { mood: "flower", color: "#eca6b6", size: 36, image: null, hovered: false };
+const state = { mood: "flower", color: "#eca6b6", size: 36, image: null, originalImage: null, removedImage: null, removeRequest: 0, hovered: false };
 const glyph = document.querySelector("#cursor-glyph");
 const spot = document.querySelector("#cursor-spot");
 const trail = document.querySelector("#cursor-trail");
@@ -38,6 +38,7 @@ function updateCursor() {
   trail.classList.toggle("anya", state.mood === "anya");
   document.querySelector("#hover-target").hidden = state.mood !== "anya";
   document.querySelector("#anya-downloads").hidden = state.mood !== "anya";
+  document.querySelector("#bg-options").hidden = state.mood !== "custom" || !state.originalImage;
   document.querySelector("#download").querySelector("span").textContent = state.mood === "anya" ? "Download Anya normal cursor" : "Download cursor for Windows";
   document.querySelector("#download-hint").innerHTML = state.mood === "anya" ? 'Set this one as <b>Normal Select</b>; the little hover version is below <span>♡</span>' : 'A ready-to-use <b>.cur</b> file, made just for you <span>♡</span>';
   if (imageSource) {
@@ -84,13 +85,119 @@ slider.addEventListener("input", () => {
   updateCursor();
 });
 
+const mediaPipeBase = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747";
+let selfieSegmentation = null;
+let selfieSegmentationPromise = null;
+
+function loadSelfieSegmentation() {
+  if (selfieSegmentation) return Promise.resolve(selfieSegmentation);
+  if (!selfieSegmentationPromise) {
+    selfieSegmentationPromise = new Promise((resolve, reject) => {
+      if (window.SelfieSegmentation) return resolve();
+      const script = document.createElement("script");
+      script.src = `${mediaPipeBase}/selfie_segmentation.js`;
+      script.crossOrigin = "anonymous";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Could not load the background remover."));
+      document.head.appendChild(script);
+    }).then(async () => {
+      const model = new window.SelfieSegmentation({ locateFile: file => `${mediaPipeBase}/${file}` });
+      model.setOptions({ modelSelection: 1 });
+      await model.initialize();
+      selfieSegmentation = model;
+      return model;
+    }).catch(error => {
+      selfieSegmentationPromise = null;
+      throw error;
+    });
+  }
+  return selfieSegmentationPromise;
+}
+
+function removeImageBackground(source) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const model = await loadSelfieSegmentation();
+      const image = new Image();
+      image.onload = async () => {
+        try {
+          model.onResults(results => {
+            const width = results.image.width || image.naturalWidth;
+            const height = results.image.height || image.naturalHeight;
+            const output = document.createElement("canvas");
+            output.width = width;
+            output.height = height;
+            const context = output.getContext("2d");
+            context.drawImage(results.image, 0, 0, width, height);
+            context.globalCompositeOperation = "destination-in";
+            context.filter = "blur(1px)";
+            context.drawImage(results.segmentationMask, 0, 0, width, height);
+            context.filter = "none";
+            context.globalCompositeOperation = "source-over";
+            output.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not create a transparent image.")), "image/png");
+          });
+          await model.send({ image });
+        } catch (error) { reject(error); }
+      };
+      image.onerror = () => reject(new Error("Could not open this image."));
+      image.src = source;
+    } catch (error) { reject(error); }
+  });
+}
+
+document.querySelectorAll('input[name="bg-mode"]').forEach(input => input.addEventListener("change", async event => {
+  if (!state.originalImage) return;
+  if (event.target.value === "keep") {
+    state.removeRequest++;
+    state.image = state.originalImage;
+    document.querySelector("#bg-status").textContent = "Keeping the whole picture.";
+    updateCursor();
+    return;
+  }
+
+  if (state.removedImage) {
+    state.image = state.removedImage;
+    document.querySelector("#bg-status").textContent = "Background removed. Choose Keep full picture to switch back.";
+    updateCursor();
+    return;
+  }
+
+  const request = ++state.removeRequest;
+  document.querySelector("#bg-status").textContent = "Removing background… first use loads the model; your image stays on this device.";
+  document.querySelector('input[name="bg-mode"][value="remove"]').disabled = true;
+  try {
+    const cutout = await removeImageBackground(state.originalImage);
+    if (request !== state.removeRequest) return;
+    if (state.removedImage) URL.revokeObjectURL(state.removedImage);
+    state.removedImage = URL.createObjectURL(cutout);
+    state.image = state.removedImage;
+    document.querySelector("#bg-status").textContent = "Background removed. Choose Keep full picture to switch back.";
+    updateCursor();
+  } catch (error) {
+    if (request === state.removeRequest) {
+      document.querySelector('input[name="bg-mode"][value="keep"]').checked = true;
+      document.querySelector("#bg-status").textContent = "Could not remove the background. Check your internet connection and try again.";
+      state.image = state.originalImage;
+      updateCursor();
+    }
+  } finally {
+    document.querySelector('input[name="bg-mode"][value="remove"]').disabled = false;
+  }
+}));
+
 document.querySelector("#image-upload").addEventListener("change", event => {
   const file = event.target.files?.[0];
   if (!file) return;
   if (!file.type.startsWith("image/")) return;
-  if (state.image) URL.revokeObjectURL(state.image);
-  state.image = URL.createObjectURL(file);
+  state.removeRequest++;
+  [...new Set([state.image, state.originalImage, state.removedImage].filter(Boolean))].forEach(url => URL.revokeObjectURL(url));
+  state.originalImage = URL.createObjectURL(file);
+  state.removedImage = null;
+  state.image = state.originalImage;
   state.mood = "custom";
+  document.querySelector('input[name="bg-mode"][value="keep"]').checked = true;
+  document.querySelector('input[name="bg-mode"][value="remove"]').disabled = false;
+  document.querySelector("#bg-status").textContent = "Your picture stays on your device.";
   document.querySelectorAll(".mood").forEach(item => item.classList.toggle("active", item.dataset.mood === "custom"));
   document.querySelector(".upload b").textContent = file.name;
   document.querySelector(".upload small").textContent = "Looking cute already · click to change";
@@ -233,14 +340,20 @@ document.querySelector("#download-hover").addEventListener("click", () => downlo
 document.querySelector("#reset").addEventListener("click", () => {
   state.mood = "flower"; state.color = "#eca6b6"; state.size = 36;
   state.hovered = false;
-  if (state.image) URL.revokeObjectURL(state.image);
+  state.removeRequest++;
+  [...new Set([state.image, state.originalImage, state.removedImage].filter(Boolean))].forEach(url => URL.revokeObjectURL(url));
   state.image = null;
+  state.originalImage = null;
+  state.removedImage = null;
   document.querySelectorAll(".mood").forEach(item => item.classList.toggle("active", item.dataset.mood === "flower"));
   document.querySelectorAll(".swatch").forEach(item => item.classList.toggle("active", item.dataset.color === state.color));
   document.querySelector("#hex-label").textContent = state.color.toUpperCase();
   document.querySelector("#custom-color").value = state.color;
   document.querySelector("#size-value").textContent = "36";
   document.querySelector("#image-upload").value = "";
+  document.querySelector('input[name="bg-mode"][value="keep"]').checked = true;
+  document.querySelector('input[name="bg-mode"][value="remove"]').disabled = false;
+  document.querySelector("#bg-status").textContent = "Your picture stays on your device.";
   document.querySelector(".upload b").textContent = "Bring your own picture";
   document.querySelector(".upload small").textContent = "PNG, GIF or JPG · just for this preview";
   slider.value = 36; slider.style.background = "linear-gradient(to right,#d99da7 30%,#eee7e3 30%)";

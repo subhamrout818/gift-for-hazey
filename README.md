@@ -4,7 +4,13 @@ A tiny cursor customizer made as a gift for Hazey. It runs as a static website w
 
 ## Run it
 
-Open `index.html` in a browser, or serve this folder with any static file server. The built-in Flower, Me, and Anya cursor downloads are prebuilt `.cur` files, so those work when the page is opened directly from a clone. Custom uploaded images and color-symbol exports work best through a local server.
+Open `index.html` in a browser, or serve this folder with any static file server. The built-in Flower, Me, and Anya cursor downloads are prebuilt `.cur` files, so those work when the page is opened directly from a clone. To use background removal, serve the folder locally and stay online for the first model download:
+
+```sh
+python -m http.server 4173
+```
+
+Then open `http://127.0.0.1:4173`. Background removal runs in the browser; the image is not uploaded.
 
 ## What it does
 
@@ -14,6 +20,7 @@ Open `index.html` in a browser, or serve this folder with any static file server
 - Download the selected cursor as a Windows `.cur` file
 - Download the paired Anya normal and hover cursors
 - Uploads stay in your browser and are never sent anywhere
+- Choose to keep an uploaded image whole or remove its background
 
 The Flower preset uses an original illustrated cursor. The Me preset uses a transparent cutout from the provided photo.
 

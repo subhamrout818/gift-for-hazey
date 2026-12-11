@@ -40,6 +40,14 @@
           <button class="mood" data-mood="custom"><span class="mood-icon">＋</span><span>Your image</span><span class="check">✓</span></button>
         </div>
         <label class="upload" for="image-upload"><span class="upload-icon">↥</span><span><b>Bring your own picture</b><small>PNG, GIF or JPG · just for this preview</small></span><span class="upload-arrow">↗</span><input id="image-upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden></label>
+        <fieldset class="bg-options" id="bg-options" hidden>
+          <legend>Image background</legend>
+          <div class="bg-mode-group">
+            <label><input type="radio" name="bg-mode" value="keep" checked><span>Keep full picture</span></label>
+            <label><input type="radio" name="bg-mode" value="remove"><span>Remove background</span></label>
+          </div>
+          <p class="bg-status" id="bg-status" aria-live="polite">Your picture stays on your device.</p>
+        </fieldset>
         <div class="control-divider"></div>
         <div class="color-heading"><div><span class="step">02 / THE COLOR</span><h2>Pick a color</h2></div><span class="hex-label" id="hex-label">#ECA6B6</span></div>
         <div class="swatches" role="group" aria-label="Cursor color">
@@ -74,6 +82,6 @@
     </section>
     <footer><span>made with love, for hazey <span class="footer-heart">♥</span></span><span>you make ordinary days feel like glitter</span></footer>
   </main>
-  <script src="app.js?v=themes"></script>
+  <script src="app.js?v=background-choice"></script>
 </body>
 </html>

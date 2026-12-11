@@ -1,0 +1,72 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf7f4" />
+  <title>Hazey's Cursor Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Hazey's Cursor Studio home"><span class="brand-mark">h<span>✳</span></span><span>little cursor club</span></a>
+    <span class="top-note"><i></i> made with a whole lotta love</span>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div class="eyebrow"><span>✿</span> A tiny thing, for my favorite person</div>
+      <h1>Hazey’s little<br><em>cursor studio</em></h1>
+      <p class="intro-copy">A cursor that feels a little more <span>you</span>. Pick a mood, make it yours, and take a tiny piece of this page with you.</p>
+      <div class="love-note"><span>♡</span> best friends get the best cursors <span>♡</span></div>
+    </section>
+
+    <section class="studio" aria-label="Cursor customizer">
+      <div class="panel controls">
+        <div class="panel-heading"><div><span class="step">01 / THE LOOK</span><h2>Choose your vibe</h2></div><span class="sparkle">✳</span></div>
+        <div class="mood-grid" role="group" aria-label="Cursor style">
+          <button class="mood active" data-mood="flower"><span class="mood-icon">✿</span><span>Flower</span><span class="check">✓</span></button>
+          <button class="mood" data-mood="heart"><span class="mood-icon">♡</span><span>Heart</span><span class="check">✓</span></button>
+          <button class="mood" data-mood="star"><span class="mood-icon">✦</span><span>Star</span><span class="check">✓</span></button>
+          <button class="mood" data-mood="custom"><span class="mood-icon">＋</span><span>Your image</span><span class="check">✓</span></button>
+        </div>
+        <label class="upload" for="image-upload"><span class="upload-icon">↥</span><span><b>Bring your own picture</b><small>PNG, GIF or JPG · just for this preview</small></span><span class="upload-arrow">↗</span><input id="image-upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden></label>
+        <div class="control-divider"></div>
+        <div class="color-heading"><div><span class="step">02 / THE COLOR</span><h2>Pick a color</h2></div><span class="hex-label" id="hex-label">#ECA6B6</span></div>
+        <div class="swatches" role="group" aria-label="Cursor color">
+          <button class="swatch active" aria-label="Rose" data-color="#eca6b6" style="--swatch:#eca6b6"></button>
+          <button class="swatch" aria-label="Lilac" data-color="#b9a4d8" style="--swatch:#b9a4d8"></button>
+          <button class="swatch" aria-label="Butter" data-color="#edc975" style="--swatch:#edc975"></button>
+          <button class="swatch" aria-label="Mint" data-color="#9fc7b0" style="--swatch:#9fc7b0"></button>
+          <button class="swatch" aria-label="Sky" data-color="#95bdd5" style="--swatch:#95bdd5"></button>
+          <label class="swatch custom-color" aria-label="Choose a custom color"><span>＋</span><input type="color" value="#eca6b6" id="custom-color"></label>
+        </div>
+        <div class="control-divider"></div>
+        <div class="size-heading"><div><span class="step">03 / THE SIZE</span><h2>Just right?</h2></div><span class="size-readout"><span id="size-value">36</span><small>px</small></span></div>
+        <input class="size-slider" id="size-slider" type="range" min="24" max="64" value="36" aria-label="Cursor size">
+        <div class="range-labels"><span>little</span><span>extra cute</span></div>
+        <button class="reset" id="reset">↺ &nbsp; Start over</button>
+      </div>
+
+      <div class="panel preview-panel">
+        <div class="preview-top"><span class="step">04 / GIVE IT A TRY</span><span class="live"><i></i> LIVE PREVIEW</span></div>
+        <div class="preview-canvas" id="preview-canvas" tabindex="0" aria-label="Move your mouse around this preview to try your cursor">
+          <div class="canvas-sticker sticker-one">✿</div><div class="canvas-sticker sticker-two">♡</div><div class="canvas-sticker sticker-three">✦</div>
+          <div class="preview-center"><div class="cursor-spot" id="cursor-spot"><span id="cursor-glyph">✿</span></div><p>move me around!</p><span class="tiny-arrow">↖</span></div>
+          <div class="canvas-caption"><span>H A Z E Y ' S &nbsp; S P A C E</span><span>EST. BEST FRIENDS FOREVER</span></div>
+          <div class="cursor-trail" id="cursor-trail"></div>
+        </div>
+        <div class="preview-footer"><span>✧ &nbsp;Your cursor comes to life in the little window above</span><span class="preview-flower">❀</span></div>
+        <button class="download" id="download"><span>Download my cursor</span><span class="download-icon">↓</span></button>
+        <p class="download-hint">A tiny <b>.png</b> file, made just for you <span>♡</span></p>
+      </div>
+    </section>
+    <footer><span>made with love, for hazey <span class="footer-heart">♥</span></span><span>you make ordinary days feel like glitter</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

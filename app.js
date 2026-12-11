@@ -90,7 +90,7 @@ canvas.addEventListener("pointermove", event => {
 });
 canvas.addEventListener("pointerleave", () => trail.classList.remove("visible"));
 
-function makeCursorPng() {
+function makeCursorFile() {
   const size = 128;
   const output = document.createElement("canvas");
   output.width = size; output.height = size;
@@ -115,12 +115,60 @@ function makeCursorPng() {
   save(output);
 }
 function save(canvas) {
+  const width = canvas.width;
+  const height = canvas.height;
+  const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+  const xorStride = width * 4;
+  const andStride = Math.ceil(width / 32) * 4;
+  const xorBytes = xorStride * height;
+  const andBytes = andStride * height;
+  const dibBytes = 40 + xorBytes + andBytes;
+  const file = new ArrayBuffer(22 + dibBytes);
+  const view = new DataView(file);
+  view.setUint16(0, 0, true);
+  view.setUint16(2, 2, true);
+  view.setUint16(4, 1, true);
+  view.setUint8(6, width === 256 ? 0 : width);
+  view.setUint8(7, height === 256 ? 0 : height);
+  view.setUint8(8, 0);
+  view.setUint8(9, 0);
+  const hotspot = state.mood === "flower" ? 8 : 64;
+  view.setUint16(10, hotspot, true);
+  view.setUint16(12, hotspot, true);
+  view.setUint32(14, dibBytes, true);
+  view.setUint32(18, 22, true);
+  const dibOffset = 22;
+  view.setUint32(dibOffset, 40, true);
+  view.setInt32(dibOffset + 4, width, true);
+  view.setInt32(dibOffset + 8, height * 2, true);
+  view.setUint16(dibOffset + 12, 1, true);
+  view.setUint16(dibOffset + 14, 32, true);
+  view.setUint32(dibOffset + 16, 0, true);
+  view.setUint32(dibOffset + 20, xorBytes, true);
+  const xorOffset = dibOffset + 40;
+  const andOffset = xorOffset + xorBytes;
+  for (let y = 0; y < height; y++) {
+    const sourceY = height - 1 - y;
+    for (let x = 0; x < width; x++) {
+      const source = (sourceY * width + x) * 4;
+      const target = xorOffset + y * xorStride + x * 4;
+      view.setUint8(target, pixels[source + 2]);
+      view.setUint8(target + 1, pixels[source + 1]);
+      view.setUint8(target + 2, pixels[source]);
+      view.setUint8(target + 3, pixels[source + 3]);
+      if (pixels[source + 3] < 128) {
+        const maskIndex = andOffset + y * andStride + Math.floor(x / 8);
+        view.setUint8(maskIndex, view.getUint8(maskIndex) | (0x80 >> (x % 8)));
+      }
+    }
+  }
   const link = document.createElement("a");
-  link.download = `hazey-cursor-${state.mood}.png`;
-  link.href = canvas.toDataURL("image/png");
+  link.download = `hazey-cursor-${state.mood}.cur`;
+  link.href = URL.createObjectURL(new Blob([file], { type: "image/x-icon" }));
   link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-document.querySelector("#download").addEventListener("click", makeCursorPng);
+document.querySelector("#download").addEventListener("click", makeCursorFile);
 
 document.querySelector("#reset").addEventListener("click", () => {
   state.mood = "flower"; state.color = "#eca6b6"; state.size = 36;

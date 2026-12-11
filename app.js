@@ -120,6 +120,22 @@ document.addEventListener("pointermove", event => {
 window.addEventListener("blur", () => document.querySelector("#global-anya-cursor").classList.remove("visible"));
 document.addEventListener("mouseleave", () => document.querySelector("#global-anya-cursor").classList.remove("visible"));
 
+function downloadStaticCursor(path, filename) {
+  const link = document.createElement("a");
+  link.href = path;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function downloadCursor(variant = "normal") {
+  if (state.mood === "flower") return downloadStaticCursor("assets/cursors/flower.cur", "hazey-flower.cur");
+  if (state.mood === "me") return downloadStaticCursor("assets/cursors/me.cur", "me-cursor.cur");
+  if (state.mood === "anya") return downloadStaticCursor(`assets/cursors/anya-${variant}.cur`, `anya-cursor-${variant}.cur`);
+  makeCursorFile(variant);
+}
+
 function makeCursorFile(variant = "normal") {
   const size = 128;
   const output = document.createElement("canvas");
@@ -211,8 +227,8 @@ function save(canvas, variant) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
-document.querySelector("#download").addEventListener("click", () => makeCursorFile("normal"));
-document.querySelector("#download-hover").addEventListener("click", () => makeCursorFile("hover"));
+document.querySelector("#download").addEventListener("click", () => downloadCursor("normal"));
+document.querySelector("#download-hover").addEventListener("click", () => downloadCursor("hover"));
 
 document.querySelector("#reset").addEventListener("click", () => {
   state.mood = "flower"; state.color = "#eca6b6"; state.size = 36;

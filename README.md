@@ -4,13 +4,14 @@ A tiny cursor customizer made as a gift for Hazey. It runs as a static website w
 
 ## Run it
 
-Open `index.html` in a browser, or serve this folder with any static file server.
+Open `index.html` in a browser, or serve this folder with any static file server. The built-in Flower, Me, and Anya cursor downloads are prebuilt `.cur` files, so those work when the page is opened directly from a clone. Custom uploaded images and color-symbol exports work best through a local server.
 
 ## What it does
 
 - Preview the flower, heart, star, Me cutout, Anya, or a picture you upload
 - Change the cursor color and size
 - Download the selected cursor as a Windows `.cur` file
+- Download the paired Anya normal and hover cursors
 - Uploads stay in your browser and are never sent anywhere
 
 The Flower preset uses an original illustrated cursor. The Me preset uses a transparent cutout from the provided photo.
